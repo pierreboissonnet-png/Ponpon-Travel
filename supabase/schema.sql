@@ -143,6 +143,29 @@ alter table app_config enable row level security;
 grant all on bug_reports, bug_comments, app_config to service_role;
 grant all on all sequences in schema public to service_role;
 
+-- ---------- budget ----------
+create table if not exists budget_lines (
+  id uuid primary key default gen_random_uuid(),
+  category text not null default 'Autre',
+  label text not null,
+  unit_price numeric(10, 2),
+  qty numeric(10, 2),
+  unit text,
+  planned numeric(10, 2) not null default 0,       -- original budget, in €
+  actual numeric(10, 2),                           -- real cost typed by hand, in € (wins over the linked item)
+  comment text,
+  item_id uuid references items(id) on delete set null,  -- linked booking: its price counts once it is "Terminé"
+  sort int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table budget_lines enable row level security;
+grant all on budget_lines to service_role;
+
+-- £ → € rate used for bookings priced in pounds
+insert into app_config (key, value) values ('gbp_eur', '{"rate": 1.195}') on conflict do nothing;
+
+
 -- Newer Supabase projects no longer grant table access automatically:
 -- give it to the server role only (anon / authenticated get nothing).
 grant usage on schema public to service_role;

@@ -23,7 +23,7 @@ Technique : Next.js 15 (hébergé sur Vercel), Supabase (base de données), noti
 
 1. Crée un compte sur [supabase.com](https://supabase.com), puis un projet (**New project**), région *West EU (Paris)* ou *Central EU (Frankfurt)*.
 2. Dans le projet : **SQL Editor › New query**, colle le contenu de `supabase/schema.sql`, puis **Run**.
-3. Nouvelle requête : colle le contenu de `supabase/seed.sql` (programme + préparatifs), puis **Run**. Ne la lance qu’une fois.
+3. Nouvelle requête : colle le contenu de `supabase/seed.sql` (programme + préparatifs), puis **Run**. Ne la lance qu’une fois. Fais de même avec `supabase/budget.sql` (budget d’origine).
 4. **Project Settings › API** (ou **API Keys**) : note l’**URL du projet** et la clé **service_role** (ou *secret key*). Cette clé ne doit jamais être partagée ni publiée.
 
 ### 2. Les secrets
@@ -92,6 +92,18 @@ Les organisateurs (admins et super admin) doivent activer les notifications sur 
 - Les admins modifient une fiche avec **Modifier la fiche** : horaires, adresse, tarifs, n° de réservation, note privée, visibilité pour les invités et alertes d’échéance.
 - **Aujourd’hui › Voir le récapitulatif d’un autre jour** permet de prévisualiser une journée du voyage.
 - Une demande est **prise en charge** dès qu’un organisateur touche « Je m’en occupe » ou répond : les relances s’arrêtent.
+
+## Budget (organisateurs uniquement)
+
+L’onglet **Budget** compare le budget prévisionnel de novembre 2026 aux coûts réels :
+
+- chiffres clés : budget prévu, prévision actuelle, écart (en € et en %), montant déjà réservé, coût par couple et par personne ;
+- graphique de l’écart par poste (au-dessus ou en dessous du budget) et répartition de la prévision ;
+- détail ligne par ligne : prévu, réel ou prévision, écart.
+
+Chaque ligne peut être liée à une réservation des Préparatifs : son prix compte comme « réel » dès qu’elle passe à « Terminé ». Un montant saisi à la main sur la ligne (ex. carburant après le voyage) est prioritaire. Les montants en livres sont convertis avec le taux réglable en bas de page.
+
+**Base de données** : exécute une fois `supabase/budget.sql` dans **SQL Editor** (il crée la table et y charge le budget d’origine). Pour une nouvelle installation : `schema.sql`, puis `seed.sql`, puis `budget.sql`.
 
 ## Signalements de bugs
 

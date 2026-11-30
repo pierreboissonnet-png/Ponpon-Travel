@@ -6,3 +6,4 @@ export const IconChat = () => <svg viewBox="0 0 24 24" {...P}><path d="M20 12a8 
 export const IconMore = () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" /></svg>;
 export const IconCheck = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 export const IconBack = () => <svg viewBox="0 0 24 24" width="18" height="18" {...P}><path d="M15 5l-7 7 7 7" /></svg>;
+export const IconBudget = () => <svg viewBox="0 0 24 24" {...P}><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /></svg>;

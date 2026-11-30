@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <BugButton />
         </span>
       </header>
-      <NavLinks showTasks={admin || (guestTasks ?? 0) > 0} unread={unread} />
+      <NavLinks showTasks={admin || (guestTasks ?? 0) > 0} showBudget={admin} unread={unread} />
       <main className="shell">{children}</main>
     </BugProvider>
   );
