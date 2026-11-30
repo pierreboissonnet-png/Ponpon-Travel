@@ -21,6 +21,8 @@ export async function saveBudgetLine(form: FormData) {
     actual: num(form, 'actual'),
     comment: str(form, 'comment'),
     item_id: str(form, 'item_id'),
+    payment_status: ['a_payer', 'partiel', 'paye'].includes(String(form.get('payment_status'))) ? String(form.get('payment_status')) : 'a_payer',
+    paid_amount: String(form.get('payment_status')) === 'partiel' ? num(form, 'paid_amount') : null,
     updated_at: new Date().toISOString(),
   };
   if (id) await db().from('budget_lines').update(row).eq('id', id);

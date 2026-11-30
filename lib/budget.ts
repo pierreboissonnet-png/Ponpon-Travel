@@ -9,7 +9,10 @@ export const TRAVELLERS = 4, COUPLES = 2;
 export interface BudgetLine {
   id: string; category: string; label: string; unit_price: number | null; qty: number | null; unit: string | null;
   planned: number; actual: number | null; comment: string | null; item_id: string | null; sort: number;
+  payment_status: PayStatus; paid_amount: number | null;
 }
+export type PayStatus = 'a_payer' | 'partiel' | 'paye';
+export const PAY_LABEL: Record<PayStatus, string> = { a_payer: 'À payer', partiel: 'Paiement partiel', paye: 'Paiement réalisé' };
 export interface BudgetRow extends BudgetLine {
   /** real cost when known, otherwise the planned amount */
   forecast: number;
@@ -17,6 +20,11 @@ export interface BudgetRow extends BudgetLine {
   source: 'manuel' | 'reservation' | 'budget';
   itemTitle: string | null;
   itemPrice: string | null;
+  itemStatus: string | null;
+  /** linked booking price converted to € (null without a price) */
+  itemEur: number | null;
+  /** € already paid */
+  paid: number;
 }
 
 export async function gbpRate(): Promise<number> {
@@ -36,13 +44,21 @@ export async function loadBudget() {
     ? await db().from('items').select('id,title,status,price_amount,price_currency').in('id', ids)
     : { data: [] as { id: string; title: string; status: string; price_amount: number | null; price_currency: string | null }[] };
   const rows: BudgetRow[] = (lines ?? []).map(raw => {
-    const l = { ...raw, planned: Number(raw.planned), actual: raw.actual == null ? null : Number(raw.actual), unit_price: raw.unit_price == null ? null : Number(raw.unit_price), qty: raw.qty == null ? null : Number(raw.qty) } as BudgetLine;
+    const l = {
+      ...raw, planned: Number(raw.planned), actual: raw.actual == null ? null : Number(raw.actual),
+      unit_price: raw.unit_price == null ? null : Number(raw.unit_price), qty: raw.qty == null ? null : Number(raw.qty),
+      payment_status: (raw.payment_status ?? 'a_payer') as PayStatus, paid_amount: raw.paid_amount == null ? null : Number(raw.paid_amount),
+    } as BudgetLine;
     const it = items?.find(i => i.id === l.item_id);
-    const itemEur = it?.price_amount != null ? Number(it.price_amount) * (it.price_currency === '£' ? rate : 1) : null;
-    const itemPrice = it?.price_amount != null ? `${fmt(Number(it.price_amount), it.price_currency === '£' ? '£' : '€')}` : null;
-    if (l.actual != null) return { ...l, forecast: l.actual, state: 'reel', source: 'manuel', itemTitle: it?.title ?? null, itemPrice };
-    if (it && it.status === 'termine' && itemEur != null) return { ...l, forecast: round2(itemEur), state: 'reel', source: 'reservation', itemTitle: it.title, itemPrice };
-    return { ...l, forecast: l.planned, state: 'prevu', source: 'budget', itemTitle: it?.title ?? null, itemPrice };
+    const itemEur = it?.price_amount != null ? round2(Number(it.price_amount) * (it.price_currency === '£' ? rate : 1)) : null;
+    const itemPrice = it?.price_amount != null ? `${fmt(Number(it.price_amount), it.price_currency === '£' ? '£' : '€', Number(it.price_amount) % 1 ? 2 : 0)}` : null;
+    const base = { itemTitle: it?.title ?? null, itemPrice, itemStatus: it?.status ?? null, itemEur };
+    const r: Omit<BudgetRow, 'paid'> =
+      l.actual != null ? { ...l, ...base, forecast: l.actual, state: 'reel', source: 'manuel' }
+      : it && it.status === 'termine' && itemEur != null ? { ...l, ...base, forecast: itemEur, state: 'reel', source: 'reservation' }
+      : { ...l, ...base, forecast: l.planned, state: 'prevu', source: 'budget' };
+    const paid = l.payment_status === 'paye' ? r.forecast : l.payment_status === 'partiel' ? Math.min(l.paid_amount ?? 0, r.forecast) : 0;
+    return { ...r, paid };
   });
   return { rows, rate };
 }
@@ -58,6 +74,6 @@ export function signed(n: number, digits = 0) {
 
 /** Preparation tasks a budget line can be linked to */
 export async function bookableItems() {
-  const { data } = await db().from('items').select('id,title,price_amount,price_currency,sort').eq('kind', 'tache').order('sort');
-  return (data ?? []).map(i => ({ id: i.id as string, title: i.title as string, price: formatPrice(i as unknown as Item) ?? '' }));
+  const { data } = await db().from('items').select('id,title,status,price_amount,price_currency,sort').eq('kind', 'tache').order('sort');
+  return (data ?? []).map(i => ({ id: i.id as string, title: i.title as string, price: formatPrice(i as unknown as Item) ?? '', done: i.status === 'termine' }));
 }

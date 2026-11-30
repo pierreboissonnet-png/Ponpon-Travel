@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { saveRate } from '@/app/actions/budget';
 import { requireAdmin } from '@/lib/auth';
-import { BUDGET_CATS, COUPLES, fmt, loadBudget, signed, TRAVELLERS, type BudgetRow } from '@/lib/budget';
+import { BUDGET_CATS, COUPLES, fmt, loadBudget, PAY_LABEL, signed, TRAVELLERS, type BudgetRow } from '@/lib/budget';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +21,7 @@ export default async function BudgetPage() {
   const planned = sum(rows, 'planned'), forecast = sum(rows, 'forecast');
   const real = sum(rows.filter(r => r.state === 'reel'), 'forecast');
   const gap = forecast - planned;
+  const paid = rows.reduce((t, r) => t + r.paid, 0);
   const maxGap = Math.max(1, ...cats.map(x => Math.abs(x.gap)));
 
   return (
@@ -40,6 +41,7 @@ export default async function BudgetPage() {
           <small>{gap > 0.5 ? `▲ ${pct(gap, planned)} % au-dessus du budget` : gap < -0.5 ? `▼ ${pct(-gap, planned)} % sous le budget` : 'Dans le budget'}</small>
         </div>
         <div className="kpi"><span>Déjà réservé</span><b>{fmt(real)}</b><small>{pct(real, forecast)} % de la prévision · reste {fmt(forecast - real)} estimés</small></div>
+        <div className="kpi"><span>Déjà payé</span><b>{fmt(paid)}</b><small>Reste à payer : {fmt(forecast - paid)} · {rows.filter(r => r.payment_status === 'partiel').length} paiement(s) partiel(s)</small></div>
       </section>
 
       <section className="section">
@@ -85,7 +87,7 @@ export default async function BudgetPage() {
             {x.L.map(r => <Line key={r.id} r={r} />)}
           </div>
         ))}
-        <p className="dim small">Les montants en livres sont convertis au taux de 1 £ = {rate.toLocaleString('fr-FR')} €. « Réel » : réservation terminée ou montant saisi ; « Prévu » : montant du budget initial.</p>
+        <p className="dim small">Les montants en livres sont convertis au taux de 1 £ = {rate.toLocaleString('fr-FR')} €. « Réel » : tarif d’une réservation terminée (fiche Préparatifs) ou montant saisi à la main ; « Prévu » : montant du budget initial.</p>
         <form action={saveRate} className="row">
           <label className="field" style={{ maxWidth: 220 }}>Taux 1 £ en €<input className="input" name="rate" inputMode="decimal" defaultValue={String(rate)} /></label>
           <button className="btn small" style={{ alignSelf: 'end', marginBottom: 4 }}>Mettre à jour</button>
@@ -106,14 +108,17 @@ function Line({ r }: { r: BudgetRow }) {
         <small className="dim">
           {[
             r.unit_price != null && r.qty != null ? `${fmt(r.unit_price, '€', r.unit_price % 1 ? 2 : 0)} × ${r.qty} ${r.unit ?? ''}`.trim() : null,
-            r.source === 'reservation' ? `réservation : ${r.itemPrice}` : r.source === 'manuel' ? 'montant saisi' : r.comment,
+            r.source === 'reservation' ? `tarif de la réservation : ${r.itemPrice}` : r.source === 'manuel' ? 'montant saisi à la main' : r.comment,
           ].filter(Boolean).join(' · ')}
         </small>
       </span>
       <span className="bl-num"><small>Prévu</small>{fmt(r.planned)}</span>
       <span className="bl-num"><small>{r.state === 'reel' ? 'Réel' : 'Prévision'}</small>{fmt(r.forecast)}</span>
       <span className={`bl-num ${g > 0.5 ? 'txt-over' : g < -0.5 ? 'txt-under' : ''}`}><small>Écart</small>{signed(g)}</span>
-      <span className={`chip ${r.state === 'reel' ? 's-termine' : ''}`}>{r.state === 'reel' ? 'Réel' : 'Prévu'}</span>
+      <span className="bl-chips">
+        <span className={`chip ${r.state === 'reel' ? 's-termine' : ''}`}>{r.state === 'reel' ? 'Réel' : 'Prévu'}</span>
+        <span className={`chip pay-${r.payment_status}`} title={r.payment_status === 'partiel' ? `${fmt(r.paid)} payés` : undefined}>{r.payment_status === 'partiel' ? `Partiel · ${fmt(r.paid)}` : PAY_LABEL[r.payment_status]}</span>
+      </span>
     </Link>
   );
 }

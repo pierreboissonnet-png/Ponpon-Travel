@@ -1,7 +1,24 @@
 import { deleteBudgetLine, saveBudgetLine } from '@/app/actions/budget';
-import { BUDGET_CATS, type BudgetLine } from '@/lib/budget';
+import Link from 'next/link';
+import { BUDGET_CATS, fmt, PAY_LABEL, type BudgetRow, type PayStatus } from '@/lib/budget';
 
-export default function BudgetForm({ line, items }: { line?: BudgetLine; items: { id: string; title: string; price: string }[] }) {
+type Bookable = { id: string; title: string; price: string; done: boolean };
+
+/** Where the amount of the line comes from, in plain words */
+function Origin({ row, rate }: { row: BudgetRow; rate: number }) {
+  const eur = (n: number) => fmt(n, '€', n % 1 ? 2 : 0);
+  if (row.source === 'manuel') return <p className="small">Montant retenu : <b>{eur(row.forecast)}</b>, saisi à la main ci-dessous. Il passe avant le prix de la réservation liée{row.itemPrice ? ` (${row.itemPrice})` : ''}. Videz le champ pour revenir au prix de la réservation.</p>;
+  if (!row.item_id || !row.itemTitle) return <p className="small">Aucune réservation liée : la ligne compte le budget prévu ({eur(row.planned)}) tant qu’aucun montant réel n’est saisi.</p>;
+  const conv = row.itemPrice?.endsWith('£') && row.itemEur != null ? ` soit ${eur(row.itemEur)} au taux de 1 £ = ${rate.toLocaleString('fr-FR')} €` : '';
+  return (
+    <p className="small">
+      Le montant vient du champ <b>Tarif</b> de la fiche <Link href={`/fiche/${row.item_id}`} style={{ color: 'var(--brass-2)', textDecoration: 'underline' }}>« {row.itemTitle} »</Link> (onglet Préparatifs) : <b>{row.itemPrice ?? 'pas de tarif renseigné'}</b>{conv}.{' '}
+      {row.source === 'reservation' ? 'Cette réservation est « Terminé » : ce prix compte comme coût réel.' : row.itemPrice ? 'Cette réservation n’est pas encore « Terminé » : la ligne compte encore le budget prévu.' : 'Renseignez le tarif dans la fiche pour qu’il soit pris en compte.'}
+    </p>
+  );
+}
+
+export default function BudgetForm({ line, row, rate, items }: { line?: BudgetRow; row?: BudgetRow; rate?: number; items: Bookable[] }) {
   return (
     <>
       <form action={saveBudgetLine} className="form">
@@ -28,13 +45,23 @@ export default function BudgetForm({ line, items }: { line?: BudgetLine; items: 
         </fieldset>
         <fieldset>
           <legend>Coût réel</legend>
-          <label className="field">Réservation liée (son prix compte dès qu’elle est « Terminé »)
+          {row && rate && <div className="origin"><Origin row={row} rate={rate} /></div>}
+          <label className="field">Réservation liée (fiche de l’onglet Préparatifs dont le tarif sert de coût réel)
             <select className="input" name="item_id" defaultValue={line?.item_id ?? ''}>
               <option value="">Aucune</option>
-              {items.map(i => <option key={i.id} value={i.id}>{i.title}{i.price ? ` · ${i.price}` : ''}</option>)}
+              {items.map(i => <option key={i.id} value={i.id}>{i.title} — tarif : {i.price || 'non renseigné'}{i.done ? ' (terminé)' : ''}</option>)}
             </select>
           </label>
-          <label className="field">Montant réel saisi à la main, en € (prioritaire)<input className="input" name="actual" inputMode="decimal" defaultValue={line?.actual ?? ''} placeholder="Ex. : carburant après le voyage" /></label>
+          <label className="field">Montant réel saisi à la main, en € (prioritaire sur la réservation)<input className="input" name="actual" inputMode="decimal" defaultValue={line?.actual ?? ''} placeholder="Ex. : carburant après le voyage" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Paiement</legend>
+          <div className="seg3" role="radiogroup" aria-label="État du paiement">
+            {(Object.keys(PAY_LABEL) as PayStatus[]).map(k => (
+              <label key={k} className={`p-${k}`}><input type="radio" name="payment_status" value={k} defaultChecked={(line?.payment_status ?? 'a_payer') === k} />{PAY_LABEL[k]}</label>
+            ))}
+          </div>
+          <label className="field pay-partial">Montant déjà payé, en €<input className="input" name="paid_amount" inputMode="decimal" defaultValue={line?.paid_amount ?? ''} /></label>
         </fieldset>
         <div className="row"><button className="btn primary">Enregistrer</button></div>
       </form>

@@ -155,6 +155,8 @@ create table if not exists budget_lines (
   actual numeric(10, 2),                           -- real cost typed by hand, in € (wins over the linked item)
   comment text,
   item_id uuid references items(id) on delete set null,  -- linked booking: its price counts once it is "Terminé"
+  payment_status text not null default 'a_payer' check (payment_status in ('a_payer', 'partiel', 'paye')),
+  paid_amount numeric(10, 2),                      -- € already paid when partial
   sort int not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

@@ -101,6 +101,8 @@ L’onglet **Budget** compare le budget prévisionnel de novembre 2026 aux coût
 - graphique de l’écart par poste (au-dessus ou en dessous du budget) et répartition de la prévision ;
 - détail ligne par ligne : prévu, réel ou prévision, écart.
 
+Chaque ligne a un état de paiement (À payer, Paiement partiel avec le montant déjà versé, Paiement réalisé) ; les chiffres clés affichent le total payé et le reste à payer (`supabase/paiements.sql`, à exécuter une fois après `budget.sql`).
+
 Chaque ligne peut être liée à une réservation des Préparatifs : son prix compte comme « réel » dès qu’elle passe à « Terminé ». Un montant saisi à la main sur la ligne (ex. carburant après le voyage) est prioritaire. Les montants en livres sont convertis avec le taux réglable en bas de page.
 
 **Base de données** : exécute une fois `supabase/budget.sql` dans **SQL Editor** (il crée la table et y charge le budget d’origine). Pour une nouvelle installation : `schema.sql`, puis `seed.sql`, puis `budget.sql`.
