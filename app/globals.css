@@ -321,7 +321,7 @@ details > summary { cursor: pointer; color: var(--mist); font-size: .88rem; }
 .bline .chip { justify-self: end; }
 .txt-over { color: var(--over); } .txt-under { color: #7fb6f2; }
 @media (max-width: 700px) {
-  .bline { grid-template-columns: repeat(3, 1fr); row-gap: 6px; }
+  .bline { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; }
   .bl-main { grid-column: 1 / -1; }
   .bline .chip { display: none; }
   .bl-num { text-align: left; }
@@ -344,3 +344,17 @@ form:has(input[name=payment_status][value=partiel]:checked) label.field.pay-part
 .bl-chips { display: grid; gap: 4px; justify-items: end; }
 .bline { grid-template-columns: 1fr repeat(3, 92px) 118px; }
 @media (max-width: 700px) { .bline .bl-chips { display: flex; grid-column: 1 / -1; justify-items: start; gap: 6px; } .bline .chip { display: inline-flex; } }
+
+/* ---------- iPhone forms (signalement n°3) ----------
+   Safari gives date/time inputs a fixed minimum width that ignores width:100%:
+   in a narrow grid cell they overflowed, widening the whole page so it looked squashed. */
+.grid2 > *, label.field, fieldset { min-width: 0; }
+.input { min-width: 0; max-width: 100%; }
+input[type='date'].input, input[type='time'].input {
+  -webkit-appearance: none; appearance: none; display: block; min-height: 46px; line-height: 1.3;
+}
+input[type='date'].input::-webkit-date-and-time-value, input[type='time'].input::-webkit-date-and-time-value { text-align: left; }
+input.input::-webkit-datetime-edit { padding: 0; }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+html, body { overflow-x: clip; }
+@media (max-width: 700px) { .bline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
