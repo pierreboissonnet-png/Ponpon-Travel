@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ItemCard from '@/components/ItemCard';
 import { requireMember } from '@/lib/auth';
-import { itemsQuery } from '@/lib/items';
+import { itemsQuery, withBookings } from '@/lib/items';
 import { LongDate, parisNow, tabDate, TRIP_START } from '@/lib/dates';
 import { isAdmin, type Item } from '@/lib/types';
 
@@ -16,7 +16,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
   const { date: today, time: now } = parisNow();
   const sp = await searchParams;
   const day = sp.jour && days.includes(sp.jour) ? sp.jour : days.includes(today) ? today : days[0] ?? TRIP_START;
-  const list = all.filter(a => a.day === day);
+  const list = await withBookings(me, all.filter(a => a.day === day));
   const done = list.filter(a => a.status === 'termine').length;
 
   return (

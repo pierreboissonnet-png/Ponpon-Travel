@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import CheckButton from './CheckButton';
-import { formatPrice } from '@/lib/items';
+import { effectivePrice } from '@/lib/items';
 import { hhmm, relDay, shortDate } from '@/lib/dates';
-import type { Item } from '@/lib/types';
+import { BOOKING_LABEL, type Item } from '@/lib/types';
 
 export const catClass = (c: string) => 'c-' + c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace('administratif', 'admin').replace(/[^a-z]/g, '');
 
@@ -12,7 +12,8 @@ export default function ItemCard({ it, today, now, showPrice, showDay }: { it: I
   const isTask = it.kind === 'tache';
   const late = isTask && !done && !!it.due_date && !!today && it.due_date < today;
   const current = !done && !!now && !!today && it.day === today && !!it.start_time && hhmm(it.start_time) <= now && (!it.end_time || hhmm(it.end_time) > now);
-  const price = showPrice ? formatPrice(it) : null;
+  const price = showPrice ? effectivePrice(it) : null;
+  const bk = !isTask && it.booking ? it.booking.status : null;
   const dueIn = isTask && it.due_date && today ? Math.round((Date.parse(it.due_date) - Date.parse(today)) / 864e5) : null;
   return (
     <article className={`card${done ? ' done' : ''}${late ? ' late' : ''}${current ? ' now' : ''}`}>
@@ -25,6 +26,7 @@ export default function ItemCard({ it, today, now, showPrice, showDay }: { it: I
           {showDay && it.day && <span className="chip">{shortDate(it.day)}</span>}
           {isTask && it.due_date && <span className={`chip${late ? ' late' : ''}`}>Échéance {shortDate(it.due_date)}{it.due_time ? ' ' + hhmm(it.due_time) : ''}{dueIn !== null && !done ? ` · ${relDay(dueIn)}` : ''}</span>}
           {isTask && !it.due_date && it.due_note && <span className="chip">{it.due_note}</span>}
+          {bk && <span className={`chip b-${bk}`}>{bk === 'termine' ? '✓ ' : ''}{BOOKING_LABEL[bk]}</span>}
           {current && <span className="chip price">En ce moment</span>}
           {price && <span className="chip price">{price}</span>}
         </div>

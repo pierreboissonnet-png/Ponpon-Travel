@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ItemCard from '@/components/ItemCard';
 import { requireMember } from '@/lib/auth';
-import { itemsQuery } from '@/lib/items';
+import { itemsQuery, withBookings } from '@/lib/items';
 import { addDays, daysBetween, LongDate, parisNow, TRIP_END, TRIP_START } from '@/lib/dates';
 import { isAdmin, type Item } from '@/lib/types';
 
@@ -22,7 +22,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     itemsQuery(me).eq('kind', 'activite').eq('day', today).order('start_time', { nullsFirst: true }).order('sort'),
     itemsQuery(me).eq('kind', 'tache').neq('status', 'termine').order('due_date', { nullsFirst: false }).order('sort'),
   ]);
-  const activities = (acts ?? []) as unknown as Item[];
+  const activities = await withBookings(me, (acts ?? []) as unknown as Item[]);
   const open = (tasks ?? []) as unknown as Item[];
   const dueNow = open.filter(t => (t.due_date && t.due_date <= today) || (!t.due_date && t.need_date && t.need_date <= today));
   const soonLimit = addDays(today, 21);

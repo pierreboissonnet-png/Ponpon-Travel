@@ -69,6 +69,7 @@ export async function saveItem(form: FormData) {
     booking_ref: str(form, 'booking_ref'),
     private_note: str(form, 'private_note'),
     guest_visible: form.get('guest_visible') === 'on',
+    booking_item_id: kind === 'activite' ? str(form, 'booking_item_id') : null,
     updated_at: new Date().toISOString(),
   };
   let savedId = id;

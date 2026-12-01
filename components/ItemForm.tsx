@@ -6,7 +6,7 @@ import type { Item } from '@/lib/types';
 const OFFSETS = [30, 14, 7, 3, 1, 0];
 
 /** Create / edit form for an activity or a task (admins only). */
-export default function ItemForm({ it, kind, day }: { it?: Item; kind: 'activite' | 'tache'; day?: string }) {
+export default function ItemForm({ it, kind, day, tasks = [] }: { it?: Item; kind: 'activite' | 'tache'; day?: string; tasks?: { id: string; title: string }[] }) {
   const v = (k: keyof Item) => (it?.[k] ?? '') as string;
   const reminders = it ? it.remind_offsets : kind === 'tache' ? [7, 1, 0] : [];
   return (
@@ -55,6 +55,12 @@ export default function ItemForm({ it, kind, day }: { it?: Item; kind: 'activite
             <label className="field">Téléphone<input className="input" name="phone" type="tel" defaultValue={v('phone')} /></label>
           </div>
           <label className="field">Lien / ressource<input className="input" name="link" type="url" defaultValue={v('link')} placeholder="https://" /></label>
+          <label className="field">Réservation liée (tâche de Préparatifs : son statut, son tarif et son n° s’affichent sur cette activité)
+            <select className="input" name="booking_item_id" defaultValue={it?.booking_item_id ?? ''}>
+              <option value="">Aucune</option>
+              {tasks.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+            </select>
+          </label>
         </fieldset>
 
         <fieldset>

@@ -49,6 +49,7 @@ create table if not exists items (
   private_note text,
   guest_visible boolean not null default true,
   sort int not null default 0,
+  booking_item_id uuid references items(id) on delete set null,  -- activity → its booking task
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

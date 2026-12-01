@@ -26,12 +26,21 @@ export interface Item {
   done_at: string | null;
   guest_visible: boolean;
   sort: number;
+  /** activity → its booking task in Préparatifs */
+  booking_item_id?: string | null;
+  booking?: Booking | null;
   // admins only (absent for guests)
   price_amount?: number | null;
   price_currency?: string | null;
   price_note?: string | null;
   booking_ref?: string | null;
   private_note?: string | null;
+}
+
+/** The booking task behind an activity (guests only get the status) */
+export interface Booking {
+  id: string; status: Status; title?: string; due_date?: string | null; due_time?: string | null; due_note?: string | null;
+  price_amount?: number | null; price_currency?: string | null; price_note?: string | null; booking_ref?: string | null; private_note?: string | null;
 }
 
 export interface Conversation {
@@ -52,6 +61,7 @@ export const isAdmin = (r: Role) => r === 'admin' || r === 'superadmin';
 
 export const ROLE_LABEL: Record<Role, string> = { superadmin: 'Super admin', admin: 'Admin', guest: 'Invité' };
 export const STATUS_LABEL: Record<Status, string> = { a_faire: 'À faire', en_cours: 'En cours', termine: 'Terminé' };
+export const BOOKING_LABEL: Record<Status, string> = { a_faire: 'À réserver', en_cours: 'Réservation en cours', termine: 'Réservé' };
 export const URGENCY: Record<1 | 2 | 3, { label: string; hint: string }> = {
   1: { label: 'Urgent', hint: 'Notification toutes les 2 minutes jusqu’à la prise en charge' },
   2: { label: 'Important', hint: 'Notification toutes les heures jusqu’à la prise en charge' },

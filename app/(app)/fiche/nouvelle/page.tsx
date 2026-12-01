@@ -1,7 +1,13 @@
 import ItemForm from '@/components/ItemForm';
 import { requireAdmin } from '@/lib/auth';
+import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+
+async function bookingTasks() {
+  const { data } = await db().from('items').select('id,title').eq('kind', 'tache').order('sort');
+  return (data ?? []) as { id: string; title: string }[];
+}
 
 export default async function NewItemPage({ searchParams }: { searchParams: Promise<{ type?: string; jour?: string }> }) {
   await requireAdmin();
@@ -11,7 +17,7 @@ export default async function NewItemPage({ searchParams }: { searchParams: Prom
   return (
     <div className="detail">
       <h1>{kind === 'tache' ? 'Nouvelle tâche' : 'Nouvelle activité'}</h1>
-      <ItemForm kind={kind} day={day} />
+      <ItemForm kind={kind} day={day} tasks={await bookingTasks()} />
     </div>
   );
 }

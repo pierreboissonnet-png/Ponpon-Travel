@@ -93,6 +93,10 @@ Les organisateurs (admins et super admin) doivent activer les notifications sur 
 - **Aujourd’hui › Voir le récapitulatif d’un autre jour** permet de prévisualiser une journée du voyage.
 - Une demande est **prise en charge** dès qu’un organisateur touche « Je m’en occupe » ou répond : les relances s’arrêtent.
 
+## Réservations et programme
+
+Chaque activité du programme peut être liée à sa tâche de réservation dans Préparatifs (champ « Réservation liée » de la fiche). L’activité affiche alors **À réserver**, **Réservation en cours** ou **✓ Réservé** selon l’état de la tâche, et, pour les organisateurs, le tarif et le n° de réservation saisis sur la tâche. Les invités ne voient que l’état. Pour une installation existante, exécute une fois `supabase/liaisons-reservations.sql` (il crée les liens pour tout le programme).
+
 ## Budget (organisateurs uniquement)
 
 L’onglet **Budget** compare le budget prévisionnel de novembre 2026 aux coûts réels :

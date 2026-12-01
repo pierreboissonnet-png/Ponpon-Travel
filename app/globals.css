@@ -358,3 +358,10 @@ input.input::-webkit-datetime-edit { padding: 0; }
 @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 html, body { overflow-x: clip; }
 @media (max-width: 700px) { .bline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- booking status on activities ---------- */
+.chip.b-a_faire { background: var(--amber-soft); color: var(--amber); }
+.chip.b-en_cours { background: var(--blue-soft); color: var(--blue); }
+.chip.b-termine { background: var(--green-soft); color: var(--green); }
+.booking { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+a.u { color: var(--brass-2); text-decoration: underline; text-underline-offset: 3px; }
